@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep navy rounded background -->
+    <path
+        android:fillColor="#0B1324"
+        android:pathData="M20,6 L88,6 Q102,6 102,20 L102,88 Q102,102 88,102 L20,102 Q6,102 6,88 L6,20 Q6,6 20,6 Z" />
+
+    <!-- Outer rescue shield ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2EE59D"
+        android:strokeWidth="4"
+        android:pathData="M54,14 L84,26 L84,54 C84,73 71,86 54,94 C37,86 24,73 24,54 L24,26 Z" />
+
+    <!-- Inner cyan shield fill -->
+    <path
+        android:fillColor="#132542"
+        android:pathData="M54,19 L79,29 L79,53 C79,69 68,81 54,88 C40,81 29,69 29,53 L29,29 Z" />
+
+    <!-- Home roof icon inside shield -->
+    <path
+        android:fillColor="#00D2FF"
+        android:pathData="M54,32 L73,49 L68,49 L68,69 L59,69 L59,56 L49,56 L49,69 L40,69 L40,49 L35,49 Z" />
+
+    <!-- Green rescue check / dot -->
+    <path
+        android:fillColor="#2EE59D"
+        android:pathData="M54,74 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
