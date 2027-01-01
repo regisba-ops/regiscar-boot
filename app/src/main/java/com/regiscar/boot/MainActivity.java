@@ -262,6 +262,55 @@ public class MainActivity extends Activity {
         stepsCard.addView(tvStepsBody);
         contentRoot.addView(stepsCard);
 
+        // 3B. NWD DIRECT SYSTEM PROPERTY CARD (setprop persist.nwd.launcher.default — NO ROOT NEEDED!)
+        LinearLayout nwdPropCard = makeCard();
+        TextView tvNwdHead = new TextView(this);
+        tvNwdHead.setText("⚡ MODO DIRETO NWD / K4811 (setprop persist.nwd.launcher.default)");
+        tvNwdHead.setTextColor(ACCENT_CYAN);
+        tvNwdHead.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        tvNwdHead.setTypeface(null, Typeface.BOLD);
+        nwdPropCard.addView(tvNwdHead);
+
+        String curPropVal = HeadUnitPlatformDetector.getNwdDefaultLauncherProp();
+        TextView tvNwdInfo = new TextView(this);
+        tvNwdInfo.setText("Valor atual na central: " + (curPropVal.isEmpty() ? "(não definido)" : curPropVal)
+                + "\nPara centrais NWD que não exibem a RegisCar na lista de temas: aplica o comando oficial sem root (ou copia para colar no Termux).");
+        tvNwdInfo.setTextColor(TEXT_SECONDARY);
+        tvNwdInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        tvNwdInfo.setPadding(0, dp(5), 0, dp(10));
+        nwdPropCard.addView(tvNwdInfo);
+
+        LinearLayout nwdRow = new LinearLayout(this);
+        nwdRow.setOrientation(isWide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        nwdRow.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        Button bSetRegisProp = makeBtn("⚡ Definir REGISCAR (setprop)", ACCENT_GREEN, Color.parseColor("#06131A"), 12);
+        LinearLayout.LayoutParams np1 = isWide
+                ? new LinearLayout.LayoutParams(0, dp(48), 1f)
+                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        bSetRegisProp.setLayoutParams(np1);
+        bSetRegisProp.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                confirmAndRunNwdSetProp(HeadUnitPlatformDetector.REGISCAR_LAUNCHER_PKG, "Definir REGISCAR Launcher no boot NWD");
+            }
+        });
+        nwdRow.addView(bSetRegisProp);
+
+        Button bRestoreProp = makeBtn("🛡 Restaurar Original (com.android.launcher)", ACCENT_AMBER, Color.parseColor("#06131A"), 12);
+        LinearLayout.LayoutParams np2 = isWide
+                ? new LinearLayout.LayoutParams(0, dp(48), 1f)
+                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        if (isWide) np2.leftMargin = dp(8); else np2.topMargin = dp(8);
+        bRestoreProp.setLayoutParams(np2);
+        bRestoreProp.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                confirmAndRunNwdSetProp(HeadUnitPlatformDetector.NWD_FACTORY_LAUNCHER_PKG, "Restaurar Tema Original NWD");
+            }
+        });
+        nwdRow.addView(bRestoreProp);
+        nwdPropCard.addView(nwdRow);
+        contentRoot.addView(nwdPropCard);
+
         // 4. INSTALLED LAUNCHERS LIST (1-TAP IMMEDIATE LAUNCH!)
         LinearLayout listCard = makeCard();
         TextView tvListTitle = new TextView(this);
@@ -345,6 +394,47 @@ public class MainActivity extends Activity {
         contentRoot.addView(listCard);
 
         setContentView(sv);
+    }
+
+    private void confirmAndRunNwdSetProp(final String targetPkg, String title) {
+        final String cmd = "setprop " + HeadUnitPlatformDetector.NWD_LAUNCHER_PROP + " " + targetPkg;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage("Comando a executar:\n" + cmd
+                        + "\n\nAviso: altera a propriedade padrão de inicialização em centrais NWD/K4811 (sem root). Use por sua conta e risco. Após aplicar, reinicie a central.")
+                .setPositiveButton("⚡ Executar Agora", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        HeadUnitPlatformDetector.SetPropResult r = HeadUnitPlatformDetector.applyNwdDefaultLauncherProp(targetPkg);
+                        buildUi();
+                        if (r.success) {
+                            Toast.makeText(MainActivity.this, "✅ " + r.detail + " Reinicie a central!", Toast.LENGTH_LONG).show();
+                        } else {
+                            copyToClipboard(cmd);
+                            new android.app.AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("Execução bloqueada pelo firmware")
+                                    .setMessage(r.detail + "\n\nO comando exato foi COPIADO para a área de transferência! Abra o Termux e cole:\n\n" + cmd)
+                                    .setPositiveButton("OK", null)
+                                    .show();
+                        }
+                    }
+                })
+                .setNeutralButton("📋 Copiar p/ Termux", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        copyToClipboard(cmd);
+                        Toast.makeText(MainActivity.this, "Comando copiado! Cole no Termux.", Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void copyToClipboard(String text) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("setprop_nwd", text));
+            }
+        } catch (Throwable ignored) {}
     }
 
     private LinearLayout makeCard() {
